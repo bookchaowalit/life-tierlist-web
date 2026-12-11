@@ -395,6 +395,48 @@ describe('TierBoard', () => {
     fireEvent.click(within(row('C')).getByRole('button', { name: 'ย้ายมาที่นี่' }));
     expect(within(row('C')).getByRole('button', { name: 'ส้มตำ' })).toBeTruthy();
   });
+
+  it('tells people how to fill an empty tier row instead of only saying ว่าง', () => {
+    render(<TierBoard initial={seed()} />);
+    expect(within(row('B')).getByText('แตะของแล้วกด ย้ายมาที่นี่ เพื่อวางในแถวนี้ หรือลากของมาวาง')).toBeTruthy();
+    expect(screen.queryByText('ว่าง')).toBeNull();
+    // The hint steps aside while the move button is showing, so the two never stack.
+    fireEvent.click(screen.getByRole('button', { name: 'ส้มตำ' }));
+    expect(within(row('B')).queryByText(/แตะของแล้วกด/)).toBeNull();
+    expect(within(row('B')).getByRole('button', { name: 'ย้ายมาที่นี่' })).toBeTruthy();
+  });
+
+  it('says the unranked pool is done when every item is placed, and when the category has no items', () => {
+    let n = 0;
+    const cat = makeCategory('ทดสอบ', ['ส้มตำ'], () => `e-${++n}`);
+    render(<TierBoard initial={{ version: 1, activeId: cat.id, categories: [cat] }} />);
+    fireEvent.click(within(row('ยังไม่จัด')).getByRole('button', { name: 'ส้มตำ' }));
+    fireEvent.click(within(row('S')).getByRole('button', { name: 'ย้ายมาที่นี่' }));
+    expect(within(row('ยังไม่จัด')).getByText('ของทุกชิ้นถูกจัดแถวแล้ว')).toBeTruthy();
+  });
+
+  it('says an empty category has no items yet, and points to the add form', () => {
+    const empty = makeCategory('ว่างเปล่า', [], () => 'x');
+    render(<TierBoard initial={{ version: 1, activeId: empty.id, categories: [empty] }} />);
+    expect(within(row('ยังไม่จัด')).getByText('ยังไม่มีของในหมวดนี้ เพิ่มได้ด้านล่าง')).toBeTruthy();
+  });
+
+  it('shows a text-only summary of every category beside the open one on desktop', () => {
+    render(<TierBoard initial={seed()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'ภาพรวม' }));
+    expect(screen.queryByRole('complementary', { name: 'ทุกหมวด' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'ภาษาโปรแกรม' }));
+    const aside = screen.getByRole('complementary', { name: 'ทุกหมวด' });
+    expect(within(aside).getByText('จัดแล้ว 4/6')).toBeTruthy();
+    expect(within(aside).getByText('อาหารไทย')).toBeTruthy();
+    expect(within(aside).queryByRole('button')).toBeNull();
+  });
+
+  it('backup copy says where data lives without mentioning error reporting', () => {
+    render(<TierBoard initial={seed()} />);
+    expect(screen.getByText(/ข้อมูลอยู่ในเครื่องนี้เท่านั้น กดดาวน์โหลดเก็บไว้ก่อนล้างเบราว์เซอร์/)).toBeTruthy();
+    expect(screen.queryByText(/Sentry/)).toBeNull();
+  });
 });
 
 describe('helpers', () => {

@@ -153,20 +153,23 @@ export default function TierBoard({ initial }: { initial?: State }) {
         </button>
       </nav>
 
-      <div className="mt-6">
-        {active ? (
-          <CategoryView
-            key={active.id}
-            category={active}
-            dispatch={dispatch}
-            selected={selected}
-            setSelected={setSelected}
-            ask={ask}
-            announce={setAnnouncement}
-          />
-        ) : (
-          <Overview categories={state.categories} onOpen={go} onAdd={addCategory} />
-        )}
+      <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-8">
+        <div className="min-w-0">
+          {active ? (
+            <CategoryView
+              key={active.id}
+              category={active}
+              dispatch={dispatch}
+              selected={selected}
+              setSelected={setSelected}
+              ask={ask}
+              announce={setAnnouncement}
+            />
+          ) : (
+            <Overview categories={state.categories} onOpen={go} onAdd={addCategory} />
+          )}
+        </div>
+        {active && <CompactOverview categories={state.categories} />}
       </div>
 
       <BackupTools
@@ -433,7 +436,15 @@ function Row({
             </button>
           </li>
         )}
-        {row.ids.length === 0 && !canMoveHere && <li className="px-1 text-sm text-fg-muted">ว่าง</li>}
+        {row.ids.length === 0 && !canMoveHere && (
+          <li className="px-1 text-sm text-fg-muted">
+            {row.tier
+              ? 'แตะของแล้วกด ย้ายมาที่นี่ เพื่อวางในแถวนี้ หรือลากของมาวาง'
+              : Object.keys(c.items).length > 0
+                ? 'ของทุกชิ้นถูกจัดแถวแล้ว'
+                : 'ยังไม่มีของในหมวดนี้ เพิ่มได้ด้านล่าง'}
+          </li>
+        )}
       </ul>
     </div>
   );
@@ -522,6 +533,36 @@ function OverviewCard({ category: c, onOpen }: { category: Category; onOpen: () 
   );
 }
 
+/** Desktop only: a text-only summary of every category beside the open one. No buttons, so tabs stay the one way to switch. */
+function CompactOverview({ categories }: { categories: Category[] }) {
+  return (
+    <aside aria-labelledby="compact-title" className="hidden rounded-lg border border-border bg-surface p-4 lg:block">
+      <p id="compact-title" className="text-sm font-semibold text-fg-muted">ทุกหมวด</p>
+      <ul className="mt-3 space-y-3">
+        {categories.map((c) => {
+          const d = distribution(c);
+          return (
+            <li key={c.id}>
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="min-w-0 font-semibold wrap-anywhere">{c.name}</p>
+                <span className="shrink-0 text-sm text-fg-muted">จัดแล้ว {d.total - d.unranked}/{d.total}</span>
+              </div>
+              <div className="mt-1 flex h-2 overflow-hidden rounded-full border border-border bg-bg" aria-hidden="true">
+                {d.total > 0 &&
+                  d.tiers.map((t, i) =>
+                    t.count > 0 ? (
+                      <span key={t.tierId} style={{ width: `${(t.count / d.total) * 100}%`, background: fillFor(t.label, i) }} className="h-full" />
+                    ) : null,
+                  )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </aside>
+  );
+}
+
 type Notice = { text: string; tone: 'success' | 'error' } | null;
 
 function BackupTools({ state, ask, onImport }: { state: State; ask: Ask; onImport: (s: State) => void }) {
@@ -568,8 +609,7 @@ function BackupTools({ state, ask, onImport }: { state: State; ask: Ask; onImpor
   return (
     <section aria-labelledby="backup-title" className="mt-12 border-t border-border pt-6">
       <h2 id="backup-title" className="font-semibold">สำรองข้อมูล</h2>
-      <p className="mt-1 text-sm text-fg-muted">ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น ดาวน์โหลดไว้ก่อนล้างเบราว์เซอร์หรือย้ายเครื่อง
-        แอปส่งเฉพาะรายงานข้อผิดพลาดทางเทคนิคไปที่ Sentry เพื่อแก้บั๊ก ไม่ส่งรายการที่คุณจัดอันดับ</p>
+      <p className="mt-1 text-sm text-fg-muted">ข้อมูลอยู่ในเครื่องนี้เท่านั้น กดดาวน์โหลดเก็บไว้ก่อนล้างเบราว์เซอร์หรือย้ายเครื่อง</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" className="btn btn-secondary" onClick={exportJson}>ดาวน์โหลด JSON</button>
         <button ref={importRef} type="button" className="btn btn-secondary" onClick={() => fileRef.current?.click()}>

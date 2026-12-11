@@ -26,6 +26,13 @@ describe("footer and SEO basics", () => {
     expect(html).toContain('href="mailto:bookchaowalit.work@gmail.com"');
   });
 
+  it("footer privacy section keeps the Sentry error-report disclosure, collapsed under a summary", () => {
+    const html = renderToString(<Home />);
+    expect(html).toMatch(/<details[^>]*>\s*<summary[^>]*>ความเป็นส่วนตัวและรายงานข้อผิดพลาด<\/summary>/);
+    expect(html).toContain("Sentry");
+    expect(html).toContain("ไม่ส่งรายการที่คุณจัดอันดับ");
+  });
+
   it("has an Open Graph title, robots.txt and a sitemap", () => {
     expect(metadata.openGraph?.title).toBeTruthy();
     const r = stripAiOptOut(robots());
