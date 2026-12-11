@@ -17,15 +17,19 @@ export const POOL = 'pool';
 
 export const DEFAULT_TIERS = ['S', 'A', 'B', 'C', 'D'] as const;
 
-/** One fill per default tier label; text on them is --color-fg, all ≥ 7:1. */
+/**
+ * One loud fill per default tier label, like a game ranking board. Text on them is --color-fg
+ * (#131629): S 5.5:1, A 7.6:1, B 12.3:1, C 9.0:1, D 7.7:1, fallback 9.8:1. Every tile also has
+ * an ink edge, so the shape never depends on the fill alone.
+ */
 export const TIER_FILLS: Record<string, string> = {
-  S: '#f6b3ae',
-  A: '#f8cf9f',
-  B: '#f3e39a',
-  C: '#c4e3b0',
-  D: '#b5d4ee',
+  S: '#ff4d5e',
+  A: '#ff8a1f',
+  B: '#ffd21f',
+  C: '#2fd27a',
+  D: '#33b5f5',
 };
-export const FALLBACK_FILL = '#dcdcd6';
+export const FALLBACK_FILL = '#b9c0d4';
 
 export const MAX_LABEL = 60;
 

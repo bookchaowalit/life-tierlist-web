@@ -28,6 +28,14 @@
 /* Preflight hard-codes line-height 1.5 on html; text without a size utility inherits this. */
 @layer base {
   body { line-height: var(--leading-thai); }
+  /* The ranking wall: a faint chalk grid behind everything. */
+  body {
+    background-color: var(--color-bg);
+    background-image:
+      linear-gradient(var(--color-wall-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-wall-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
 }
 
 @layer components {
@@ -39,15 +47,24 @@
   .skip-link:focus { transform: translateY(0); }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px;
-    border-radius: var(--radius-md); font-weight: 600; text-decoration: none;
+    border-radius: 10px; font-weight: 700; text-decoration: none;
+    transition: transform var(--duration-fast, 120ms) ease, box-shadow var(--duration-fast, 120ms) ease;
   }
-  .btn-primary { color: var(--color-accent-fg); background: var(--color-accent); }
-  .btn-secondary { color: var(--color-fg); background: var(--color-surface); border: 1px solid var(--color-border-strong); }
+  /* Primary and secondary buttons are ink-edged blocks that press down into their shadow. */
+  .btn-primary {
+    color: var(--color-accent-fg); background: var(--color-accent);
+    border: 2px solid var(--color-ink); box-shadow: var(--shadow-block-sm);
+  }
+  .btn-secondary {
+    color: var(--color-fg); background: var(--color-surface);
+    border: 2px solid var(--color-ink); box-shadow: var(--shadow-block-sm);
+  }
   .btn-ghost { color: var(--color-fg); }
   /* Destructive actions: red text and edge, or solid red for the final confirm. */
-  .btn-danger { color: var(--color-danger); background: var(--color-surface); border: 1px solid var(--color-danger); }
-  .btn-danger-solid { color: #ffffff; background: var(--color-danger); }
+  .btn-danger { color: var(--color-danger); background: var(--color-surface); border: 2px solid var(--color-danger); }
+  .btn-danger-solid { color: #ffffff; background: var(--color-danger); border: 2px solid var(--color-ink); }
   .btn:active { transform: translateY(1px); }
+  .btn-primary:active, .btn-secondary:active { transform: translate(2px, 2px); box-shadow: none; }
   @media (hover: hover) {
     .btn-primary:hover { background: var(--color-accent-hover); }
     .btn-secondary:hover, .btn-ghost:hover { background: var(--color-bg); }
@@ -61,8 +78,75 @@
   /* In-app replacement for window.prompt/confirm (app/app-dialog.tsx). */
   .app-dialog {
     width: min(28rem, calc(100vw - 32px)); max-width: none; margin: auto; padding: 24px;
-    border: 1px solid var(--color-border); border-radius: var(--radius-lg);
-    color: var(--color-fg); background: var(--color-surface); box-shadow: var(--shadow-lg);
+    border: 3px solid var(--color-ink); border-radius: 14px;
+    color: var(--color-fg); background: var(--color-surface); box-shadow: var(--shadow-block-lg);
   }
-  .app-dialog::backdrop { background: rgb(29 33 31 / 0.45); }
+  .app-dialog::backdrop { background: rgb(19 22 41 / 0.5); }
+
+  /* ---- Ranking-wall pieces ---- */
+
+  /* Dark header band; the focus ring turns tier-B yellow so it still shows on ink (12:1). */
+  .site-header {
+    --color-focus: #ffd21f;
+    color: #ffffff; background: var(--color-ink); border-bottom: 4px solid var(--color-accent);
+  }
+  /* Heavy condensed Latin from the Noto Sans Thai variable font (wdth 62.5-100, wght 100-900). */
+  .font-tile { font-family: var(--font-sans); font-weight: 900; font-variation-settings: "wdth" 75; letter-spacing: 0.01em; }
+
+  /* Any card on the wall: white block, ink edge, hard shadow. */
+  .wall-card {
+    background: var(--color-surface); border: 2px solid var(--color-ink);
+    border-radius: 14px; box-shadow: var(--shadow-block);
+  }
+
+  /* The board itself: the hero of the page. */
+  .tier-board {
+    overflow: hidden; background: var(--color-surface);
+    border: 3px solid var(--color-ink); border-radius: 16px; box-shadow: var(--shadow-block-lg);
+  }
+  .tier-row + .tier-row { border-top: 2px solid var(--color-ink); }
+  .tier-row-pool { background: repeating-linear-gradient(-45deg, var(--color-surface) 0 10px, #f5f7fb 10px 20px); }
+  .tier-label { border-right: 3px solid var(--color-ink); }
+  .tier-label-button { font-size: 2.25rem; line-height: 1; }
+  .tier-label-button:hover { background: rgb(255 255 255 / 0.35); }
+
+  /* Items on the board: little ink-edged tiles. */
+  .chip {
+    border: 2px solid var(--color-ink); border-radius: 10px; box-shadow: var(--shadow-block-sm);
+    transition: transform var(--duration-fast, 120ms) ease, box-shadow var(--duration-fast, 120ms) ease;
+  }
+  .chip[aria-pressed="false"] { color: var(--color-fg); background: var(--color-surface); }
+  .chip[aria-pressed="true"] { color: var(--color-accent-fg); background: var(--color-accent); box-shadow: var(--shadow-block); transform: translate(-1px, -1px); }
+  @media (hover: hover) {
+    .chip[aria-pressed="false"]:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--color-ink); }
+  }
+  .chip:active { transform: translate(1px, 1px); box-shadow: none; }
+
+  /* Category tabs: chunky labels; the open one is solid ink. */
+  .tab {
+    border: 2px solid var(--color-ink); border-radius: 10px;
+  }
+  .tab[aria-current="page"] { color: #ffffff; background: var(--color-ink); box-shadow: 3px 3px 0 var(--color-accent); }
+  .tab:not([aria-current]) { color: var(--color-fg); background: var(--color-surface); }
+  @media (hover: hover) { .tab:not([aria-current]):hover { background: var(--color-bg); } }
+
+  /* Small tier tile (overview legend, hero strip, logo). */
+  .tile {
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--color-ink); border: 2px solid var(--color-ink); border-radius: 8px;
+  }
+  /* Hero signature: a loose stack of S-D tiles pinned to the wall. */
+  .hero-tiles .tile { width: 56px; height: 56px; font-size: 2rem; line-height: 1; border-width: 3px; box-shadow: var(--shadow-block); }
+  .hero-tiles .tile:nth-child(1) { transform: rotate(-6deg); }
+  .hero-tiles .tile:nth-child(2) { transform: rotate(4deg) translateY(6px); }
+  .hero-tiles .tile:nth-child(3) { transform: rotate(-3deg); }
+  .hero-tiles .tile:nth-child(4) { transform: rotate(5deg) translateY(4px); }
+  .hero-tiles .tile:nth-child(5) { transform: rotate(-4deg) translateY(-2px); }
+
+  /* Distribution bars in the overview. */
+  .dist-bar { border: 2px solid var(--color-ink); background: var(--color-bg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .chip { transition: none; }
+  }
 }

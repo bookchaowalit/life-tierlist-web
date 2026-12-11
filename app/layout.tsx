@@ -5,11 +5,8 @@ import { site } from '@/lib/site';
 import './globals.css';
 
 const notoSansThai = localFont({
-  src: [
-    { path: './fonts/NotoSansThai-Variable.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/NotoSansThai-Variable.woff2', weight: '600', style: 'normal' },
-    { path: './fonts/NotoSansThai-Variable.woff2', weight: '700', style: 'normal' },
-  ],
+  // One face for the whole weight axis: body 400-700 and the heavy 900 tier letters (.font-tile).
+  src: [{ path: './fonts/NotoSansThai-Variable.woff2', weight: '100 900', style: 'normal' }],
   variable: '--font-sans-thai',
   display: 'swap',
 });

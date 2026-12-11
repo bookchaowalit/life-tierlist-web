@@ -201,9 +201,7 @@ function TabButton({ current, onClick, children }: { current: boolean; onClick: 
       type="button"
       aria-current={current ? 'page' : undefined}
       onClick={onClick}
-      className={`inline-flex min-h-11 max-w-full items-center rounded-2xl border px-4 py-1.5 text-left font-semibold wrap-anywhere ${
-        current ? 'border-accent bg-accent text-accent-fg' : 'border-border-strong bg-surface text-fg hover:bg-bg active:bg-border'
-      }`}
+      className="tab inline-flex min-h-11 max-w-full items-center px-4 py-1.5 text-left font-bold wrap-anywhere"
     >
       {children}
     </button>
@@ -282,7 +280,7 @@ function CategoryView({ category: c, dispatch, selected, setSelected, ask, annou
         แตะของหนึ่งชิ้นแล้วแตะ &quot;ย้ายมาที่นี่&quot; ในแถวที่ต้องการ หรือลากวางด้วยเมาส์ แตะชื่อแถวเพื่อแก้ชื่อ
       </p>
 
-      <div className="mt-4 overflow-hidden rounded-lg border border-border" aria-describedby="board-help">
+      <div className="tier-board mt-4" aria-describedby="board-help">
         {rows.map((row) => (
           <Row
             key={row.id}
@@ -309,7 +307,7 @@ function CategoryView({ category: c, dispatch, selected, setSelected, ask, annou
       </div>
 
       {selectedItem && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-accent bg-surface p-3" role="status">
+        <div className="wall-card mt-4 flex flex-wrap items-center gap-3 p-3" role="status">
           <span>
             เลือกอยู่: <strong>{selectedItem.label}</strong>
           </span>
@@ -337,7 +335,7 @@ function CategoryView({ category: c, dispatch, selected, setSelected, ask, annou
             onChange={(e) => setDraft(e.target.value)}
             maxLength={60}
             placeholder="เช่น ชื่อหนัง ชื่อร้าน"
-            className="min-h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-fg"
+            className="min-h-11 w-full rounded-[10px] border-2 border-[var(--color-ink)] bg-surface px-3 text-fg"
           />
         </label>
         <button type="submit" className="btn btn-primary">เพิ่ม</button>
@@ -376,7 +374,7 @@ function Row({
 
   return (
     <div
-      className={`flex border-b border-border last:border-b-0 ${over ? 'bg-bg' : 'bg-surface'}`}
+      className={`tier-row flex ${row.tier ? '' : 'tier-row-pool'} ${over ? 'bg-bg' : row.tier ? 'bg-surface' : ''}`}
       onDragOver={(e) => {
         e.preventDefault();
         setOver(true);
@@ -385,14 +383,14 @@ function Row({
       onDrop={(e) => drop(e)}
     >
       <div
-        className="flex w-20 shrink-0 items-center justify-center border-r border-border p-1 text-center font-bold sm:w-24"
+        className="tier-label flex w-20 shrink-0 items-center justify-center p-1 text-center font-bold sm:w-24"
         style={{ background: row.fill }}
       >
         {onRenameTier ? (
           <button
             type="button"
             onClick={onRenameTier}
-            className="min-h-11 w-full rounded-md px-1 wrap-anywhere text-xl text-fg hover:bg-white/50 active:bg-white/70"
+            className="tier-label-button font-tile min-h-11 w-full rounded-md px-1 wrap-anywhere text-fg active:bg-white/50"
             aria-label={`แถว ${row.label} แตะเพื่อแก้ชื่อ`}
           >
             {row.label}
@@ -416,9 +414,7 @@ function Row({
                 }}
                 aria-pressed={isSel}
                 onClick={() => onSelect(id)}
-                className={`inline-flex min-h-11 max-w-full cursor-grab items-center rounded-md wrap-anywhere border px-3 text-left ${
-                  isSel ? 'border-accent bg-accent text-accent-fg' : 'border-border-strong bg-bg text-fg hover:border-accent active:bg-border'
-                }`}
+                className="chip inline-flex min-h-11 max-w-full cursor-grab items-center px-3 text-left font-semibold wrap-anywhere"
               >
                 {item.label}
               </button>
@@ -430,7 +426,7 @@ function Row({
             <button
               type="button"
               onClick={() => selected && onMove(selected, row.id)}
-              className="inline-flex min-h-11 items-center rounded-md border border-dashed border-accent px-3 font-semibold text-accent hover:bg-bg active:bg-border"
+              className="inline-flex min-h-11 items-center rounded-[10px] border-2 border-dashed border-accent bg-surface px-3 font-bold text-accent hover:bg-bg active:bg-border"
             >
               ย้ายมาที่นี่
             </button>
@@ -461,7 +457,7 @@ function Overview({
 }) {
   if (categories.length === 0) {
     return (
-      <section aria-labelledby="overview-title" className="rounded-lg border border-border bg-surface p-6">
+      <section aria-labelledby="overview-title" className="wall-card p-6">
         <h2 id="overview-title" className="font-serif text-2xl font-bold">ยังไม่มีหมวด</h2>
         <p className="mt-2 text-fg-muted">สร้างหมวดแรก แล้วเพิ่มของที่อยากจัดอันดับ</p>
         <button type="button" className="btn btn-primary mt-4" onClick={onAdd}>+ หมวดใหม่</button>
@@ -485,7 +481,7 @@ function OverviewCard({ category: c, onOpen }: { category: Category; onOpen: () 
   const ranked = d.total - d.unranked;
   const summary = d.tiers.map((t) => `${t.label} ${t.count}`).join(', ');
   return (
-    <li className="flex flex-col rounded-lg border border-border bg-surface p-4">
+    <li className="wall-card flex flex-col p-4">
       <div className="flex items-start justify-between gap-3">
         <h3 className="min-w-0 font-serif text-xl font-bold wrap-anywhere">{c.name}</h3>
         <span className="shrink-0 text-sm text-fg-muted">
@@ -494,7 +490,7 @@ function OverviewCard({ category: c, onOpen }: { category: Category; onOpen: () 
       </div>
 
       <div
-        className="mt-3 flex h-4 overflow-hidden rounded-full border border-border bg-bg"
+        className="dist-bar mt-3 flex h-4 overflow-hidden rounded-full"
         role="img"
         aria-label={`สัดส่วนแต่ละแถว: ${summary}, ยังไม่จัด ${d.unranked}`}
       >
@@ -504,7 +500,7 @@ function OverviewCard({ category: c, onOpen }: { category: Category; onOpen: () 
               <span
                 key={t.tierId}
                 style={{ width: `${(t.count / d.total) * 100}%`, background: fillFor(t.label, i) }}
-                className="h-full border-r border-surface last:border-r-0"
+                className="h-full border-r-2 border-[var(--color-ink)] last:border-r-0"
               />
             ) : null,
           )}
@@ -514,7 +510,7 @@ function OverviewCard({ category: c, onOpen }: { category: Category; onOpen: () 
         {c.tiers.map((t, i) => (
           <div key={t.id} className="flex items-start gap-2">
             <dt
-              className="inline-flex min-w-9 shrink-0 justify-center rounded px-1 text-sm font-bold text-fg"
+              className="tile font-tile min-w-9 shrink-0 px-1 text-sm"
               style={{ background: fillFor(t.label, i) }}
             >
               {t.label}
@@ -536,7 +532,7 @@ function OverviewCard({ category: c, onOpen }: { category: Category; onOpen: () 
 /** Desktop only: a text-only summary of every category beside the open one. No buttons, so tabs stay the one way to switch. */
 function CompactOverview({ categories }: { categories: Category[] }) {
   return (
-    <aside aria-labelledby="compact-title" className="hidden rounded-lg border border-border bg-surface p-4 lg:block">
+    <aside aria-labelledby="compact-title" className="wall-card hidden p-4 lg:block">
       <p id="compact-title" className="text-sm font-semibold text-fg-muted">ทุกหมวด</p>
       <ul className="mt-3 space-y-3">
         {categories.map((c) => {
@@ -547,7 +543,7 @@ function CompactOverview({ categories }: { categories: Category[] }) {
                 <p className="min-w-0 font-semibold wrap-anywhere">{c.name}</p>
                 <span className="shrink-0 text-sm text-fg-muted">จัดแล้ว {d.total - d.unranked}/{d.total}</span>
               </div>
-              <div className="mt-1 flex h-2 overflow-hidden rounded-full border border-border bg-bg" aria-hidden="true">
+              <div className="dist-bar mt-1 flex h-3 overflow-hidden rounded-full" aria-hidden="true">
                 {d.total > 0 &&
                   d.tiers.map((t, i) =>
                     t.count > 0 ? (
@@ -607,8 +603,8 @@ function BackupTools({ state, ask, onImport }: { state: State; ask: Ask; onImpor
   };
 
   return (
-    <section aria-labelledby="backup-title" className="mt-12 border-t border-border pt-6">
-      <h2 id="backup-title" className="font-semibold">สำรองข้อมูล</h2>
+    <section aria-labelledby="backup-title" className="wall-card mt-12 px-5 pt-5 pb-3">
+      <h2 id="backup-title" className="font-bold">สำรองข้อมูล</h2>
       <p className="mt-1 text-sm text-fg-muted">ข้อมูลอยู่ในเครื่องนี้เท่านั้น กดดาวน์โหลดเก็บไว้ก่อนล้างเบราว์เซอร์หรือย้ายเครื่อง</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" className="btn btn-secondary" onClick={exportJson}>ดาวน์โหลด JSON</button>
