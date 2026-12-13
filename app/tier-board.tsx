@@ -374,7 +374,7 @@ function Row({
 
   return (
     <div
-      className={`tier-row flex ${row.tier ? '' : 'tier-row-pool'} ${over ? 'bg-bg' : row.tier ? 'bg-surface' : ''}`}
+      className={`tier-row flex ${row.tier || over ? '' : 'tier-row-pool'} ${over ? 'bg-bg' : row.tier ? 'bg-surface' : ''}`}
       onDragOver={(e) => {
         e.preventDefault();
         setOver(true);
