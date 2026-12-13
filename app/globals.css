@@ -107,7 +107,8 @@
   .tier-row + .tier-row { border-top: 2px solid var(--color-ink); }
   .tier-row-pool { background: repeating-linear-gradient(-45deg, var(--color-surface) 0 10px, #f5f7fb 10px 20px); }
   .tier-label { border-right: 3px solid var(--color-ink); }
-  .tier-label-button { font-size: 2.25rem; line-height: 1; }
+  /* Focus ring sits on the tile colour: ink keeps ≥5.5:1 on every tier fill (blue is ~2.3:1 on S red). */
+  .tier-label-button { font-size: 2.25rem; line-height: 1; --color-focus: var(--color-ink); }
   .tier-label-button:hover { background: rgb(255 255 255 / 0.35); }
 
   /* Items on the board: little ink-edged tiles. */
