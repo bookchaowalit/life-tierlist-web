@@ -2,20 +2,31 @@
  * This app's visual world, in the design-floor token names (ADR-0007 layer 2).
  * Change the values here, then record them in DESIGN.md "Tokens".
  * Keep text contrast at 4.5:1 or more against --color-bg and --color-surface.
+ *
+ * Identity: a playful ranking wall. Cool chalk-blue wall, ink-black outlines with hard offset
+ * shadows, and loud S-D tier tiles (lib/tierlist.ts TIER_FILLS) as the one thing people remember.
  */
 :root {
-  --color-bg: #f7f6f2;
+  --color-bg: #edf0f7;
   --color-surface: #ffffff;
-  --color-fg: #1d211f;
-  --color-fg-muted: #555b57;
-  --color-accent: #1f5f4a;
+  --color-fg: #131629;
+  --color-fg-muted: #4a5068;
+  --color-accent: #2443d6;
   --color-accent-fg: #ffffff;
-  --color-border: #c9cbc4;
-  /* Edges of inputs and buttons (WCAG 1.4.11): 4.0:1 on surface, 3.7:1 on bg. */
-  --color-border-strong: #7c8079;
-  --color-accent-hover: #184c3b;
+  --color-border: #cfd5e4;
+  /* Edges of inputs and buttons (WCAG 1.4.11): 4.7:1 on surface, 4.2:1 on bg. */
+  --color-border-strong: #6b7290;
+  --color-accent-hover: #1a32a8;
   --color-danger-tint: #fef3f2;
-  --color-focus: #1f5f4a;
+  --color-focus: #2443d6;
+
+  /* The ink that outlines every tile, card and button, and the wall's grid lines. */
+  --color-ink: #131629;
+  --color-wall-line: #dde2ee;
+  /* Hard offset shadows: game-board blocks, not soft floating cards. */
+  --shadow-block-sm: 2px 2px 0 var(--color-ink);
+  --shadow-block: 4px 4px 0 var(--color-ink);
+  --shadow-block-lg: 6px 6px 0 var(--color-ink);
 
   /* next/font/local exposes the Noto faces as these variables. */
   --font-sans: var(--font-sans-thai), Arial, sans-serif;
