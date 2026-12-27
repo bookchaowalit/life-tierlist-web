@@ -40,18 +40,21 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined): State 
   }
 }
 
-function persist(state: State) {
+/** True when the board is in storage (or already was); false when the browser would not keep it. */
+function persist(state: State): boolean {
   try {
     const storage = safeStorage();
-    if (!storage) return;
+    if (!storage) return false;
     // Write only when the categories changed. Switching tabs alone never rewrites storage, so a
     // stale tab cannot replace a newer board just by navigating, and synced tabs do not echo
     // each other's open-category choice back and forth.
     const stored = loadSaved(storage);
-    if (stored && JSON.stringify(stored.categories) === JSON.stringify(state.categories)) return;
+    if (stored && JSON.stringify(stored.categories) === JSON.stringify(state.categories)) return true;
     storage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
   } catch {
-    // Storage full or blocked: the board still works for this visit.
+    // Storage full or blocked: the board still works for this visit, and the page says it is not saved.
+    return false;
   }
 }
 
@@ -65,11 +68,16 @@ function safeStorage(): Storage | undefined {
 
 // edits counts category changes made in this tab. Each one is written exactly once, so a board
 // loaded from storage or synced from another tab, or a later category switch, never rewrites it.
-type Board = { state: State; hydrated: boolean; edits: number };
-type BoardAction = Action | { type: 'hydrate'; saved: State | null } | { type: 'sync'; saved: State };
+type Board = { state: State; hydrated: boolean; edits: number; saveFailed: boolean };
+type BoardAction =
+  | Action
+  | { type: 'hydrate'; saved: State | null }
+  | { type: 'sync'; saved: State }
+  | { type: 'saved'; ok: boolean };
 
 function boardReducer(b: Board, a: BoardAction): Board {
   if (a.type === 'hydrate') return { ...b, state: a.saved ?? b.state, hydrated: true };
+  if (a.type === 'saved') return b.saveFailed === !a.ok ? b : { ...b, saveFailed: !a.ok };
   if (a.type === 'sync') {
     // Another tab saved: take its board but keep this tab's open category when it still exists.
     const keep = b.state.activeId === null || a.saved.categories.some((c) => c.id === b.state.activeId);
@@ -88,8 +96,9 @@ export default function TierBoard({ initial }: { initial?: State }) {
     state: initial ?? seedState(),
     hydrated: false,
     edits: 0,
+    saveFailed: false,
   });
-  const { state, hydrated, edits } = board;
+  const { state, hydrated, edits, saveFailed } = board;
   const savedEdits = useRef(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [dialog, setDialog] = useState<DialogRequest | null>(null);
@@ -115,7 +124,7 @@ export default function TierBoard({ initial }: { initial?: State }) {
   useEffect(() => {
     if (!hydrated || edits === savedEdits.current) return;
     savedEdits.current = edits;
-    persist(state);
+    dispatch({ type: 'saved', ok: persist(state) });
   }, [state, hydrated, edits]);
 
   const active = state.categories.find((c) => c.id === state.activeId) ?? null;
@@ -171,6 +180,12 @@ export default function TierBoard({ initial }: { initial?: State }) {
         </div>
         {active && <CompactOverview categories={state.categories} />}
       </div>
+
+      {saveFailed && (
+        <p role="alert" className="wall-card mt-6 p-3 font-semibold text-danger">
+          บันทึกลงเบราว์เซอร์ไม่ได้ (พื้นที่เต็มหรือถูกบล็อก) อันดับที่จัดตอนนี้จะหายเมื่อปิดหน้านี้ กดดาวน์โหลด JSON เก็บไว้ก่อน
+        </p>
+      )}
 
       <BackupTools
         state={state}
