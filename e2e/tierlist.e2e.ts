@@ -218,7 +218,9 @@ test("security headers on a static host, and a real 404 page", async ({ request 
     "x-content-type-options": "nosniff",
     "referrer-policy": "strict-origin-when-cross-origin",
   });
-  expect(home.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
+  expect(home.headers()["content-security-policy"]).toBe(
+    "frame-ancestors 'self' https://bookchaowalit.com https://*.bookchaowalit.com",
+  );
   const missing = await request.get("/no-such-page/");
   expect(missing.status()).toBe(404);
   expect(await missing.text()).toContain("ไม่พบหน้านี้");

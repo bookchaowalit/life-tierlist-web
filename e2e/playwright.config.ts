@@ -25,6 +25,6 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     timeout: 240_000,
     reuseExistingServer: false,
-    env: { NEXT_TELEMETRY_DISABLED: "1" },
+    env: { NEXT_TELEMETRY_DISABLED: "1", NEXT_PUBLIC_SITE_URL: "https://example.test" },
   },
 });
