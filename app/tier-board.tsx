@@ -182,8 +182,9 @@ export default function TierBoard({ initial }: { initial?: State }) {
         {active && <CompactOverview categories={state.categories} />}
       </div>
 
+      {/* Sticks to the bottom of the screen while the board is in view, so it is seen where the change was made. */}
       {saveFailed && (
-        <p role="alert" className="wall-card mt-6 p-3 font-semibold text-danger">
+        <p role="alert" className="save-warning wall-card mt-6 p-3 text-sm font-semibold text-danger sm:text-base">
           บันทึกลงเบราว์เซอร์ไม่ได้ (พื้นที่เต็มหรือถูกบล็อก) อันดับที่จัดตอนนี้จะหายเมื่อปิดหน้านี้ กดดาวน์โหลด JSON เก็บไว้ก่อน
         </p>
       )}

@@ -151,3 +151,7 @@
     .btn, .chip { transition: none; }
   }
 }
+
+/* The "not saved" warning follows the reader. Scrolling to a focused control leaves it room above the warning. */
+.save-warning { position: sticky; bottom: 8px; z-index: 20; }
+html:has(.save-warning) { scroll-padding-bottom: 9rem; }

@@ -116,6 +116,13 @@ test("categories and items: add, rename, rename a row, remove an item, reset, de
   await expect(chip(page, "Inception")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "แถว โอเค แตะเพื่อแก้ชื่อ" })).toBeVisible();
 
+  // A second new category: after the last reload it shows that the saved board has been read.
+  await page.getByRole("button", { name: "+ หมวดใหม่" }).click();
+  await page.getByRole("dialog").getByRole("textbox").fill("ยังอยู่");
+  await page.keyboard.press("Enter");
+  await expect(tab(page, "ยังอยู่")).toBeVisible();
+  await tab(page, "หนังดี").click();
+
   await menu(page, "ลบหมวด");
   const confirm = page.getByRole("dialog", { name: 'ลบหมวด "หนังดี"?' });
   await page.keyboard.press("Escape");
@@ -127,6 +134,7 @@ test("categories and items: add, rename, rename a row, remove an item, reset, de
 
   await page.reload();
   await ready(page);
+  await expect(tab(page, "ยังอยู่")).toBeVisible();
   await expect(tab(page, "หนังดี")).toHaveCount(0);
   await expect(tab(page, "อาหารไทย")).toBeVisible();
 });
@@ -154,6 +162,12 @@ test("a backup moves the board to another browser; a wrong file or damaged data 
   await page.getByRole("button", { name: "+ หมวดใหม่" }).click();
   await page.getByRole("dialog").getByRole("textbox").fill("เพลง ♪");
   await page.keyboard.press("Enter");
+  for (const song of ["ลมหนาว", "ฝนตก"]) {
+    await page.getByLabel("เพิ่มของในหมวดนี้").fill(song);
+    await page.getByLabel("เพิ่มของในหมวดนี้").press("Enter");
+  }
+  await tapMove(page, "ลมหนาว", "S");
+  await expect(row(page, "S")).toContainText("ลมหนาว");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "ดาวน์โหลด JSON" }).click();
   const file = await (await download).path();
@@ -176,6 +190,9 @@ test("a backup moves the board to another browser; a wrong file or damaged data 
   await second.reload();
   await ready(second);
   await expect(tab(second, "เพลง ♪")).toBeVisible();
+  await tab(second, "เพลง ♪").click();
+  await expect(row(second, "S").getByRole("listitem")).toHaveText(["ลมหนาว"]);
+  await expect(row(second, "ยังไม่จัด").getByRole("listitem")).toHaveText(["ฝนตก"]);
   await check();
 
   await second.locator('input[type="file"]').setInputFiles({
@@ -246,4 +263,32 @@ test("security headers on a static host, and a real 404 page", async ({ request 
   expect(missing.status()).toBe(404);
   expect(await missing.text()).toContain("ไม่พบหน้านี้");
   expect((await request.get("/robots.txt")).status()).toBe(200);
+});
+
+test("on a short screen the not-saved warning is in view and leaves controls reachable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 500 });
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("full", "QuotaExceededError");
+    };
+  });
+  await open(page);
+  await chip(page, "ส้มตำ").click();
+  await row(page, "S").getByRole("button", { name: "ย้ายมาที่นี่" }).click();
+  const warning = page.getByRole("alert").filter({ hasText: "บันทึกลงเบราว์เซอร์ไม่ได้" });
+  await expect(warning).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(warning).toBeInViewport({ ratio: 1 });
+  // A control reached with the keyboard is scrolled clear of the warning.
+  const add = page.getByLabel("เพิ่มของในหมวดนี้");
+  await add.focus();
+  await expect
+    .poll(async () => {
+      const field = (await add.boundingBox())!;
+      const box = (await warning.boundingBox())!;
+      return field.y + field.height <= box.y || field.y >= box.y + box.height;
+    })
+    .toBe(true);
 });
