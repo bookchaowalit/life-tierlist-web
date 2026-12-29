@@ -26,7 +26,13 @@ const headers = Object.fromEntries(
 );
 
 async function find(pathname) {
-  const clean = normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, "");
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return null; // a broken %-sequence is an address that does not exist
+  }
+  const clean = normalize(decoded).replace(/^(\.\.[/\\])+/, "");
   const target = join(root, clean);
   if (!target.startsWith(root)) return null;
   try {
@@ -55,4 +61,4 @@ createServer(async (request, response) => {
     "Content-Type": types[extname(file)] ?? "application/octet-stream",
   });
   response.end(body);
-}).listen(port, () => console.log(`serving out/ on ${port}`));
+}).listen(port, "127.0.0.1", () => console.log(`serving out/ on ${port}`));

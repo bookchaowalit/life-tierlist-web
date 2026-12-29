@@ -107,6 +107,15 @@ test("categories and items: add, rename, rename a row, remove an item, reset, de
   await menu(page, "ล้างอันดับ");
   await expect(row(page, "ยังไม่จัด")).toContainText("Dune");
 
+  // Every edit so far is still there after a reload.
+  await page.reload();
+  await ready(page);
+  await expect(tab(page, "หนังดี")).toBeVisible();
+  await tab(page, "หนังดี").click();
+  await expect(row(page, "ยังไม่จัด")).toContainText("Dune");
+  await expect(chip(page, "Inception")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "แถว โอเค แตะเพื่อแก้ชื่อ" })).toBeVisible();
+
   await menu(page, "ลบหมวด");
   const confirm = page.getByRole("dialog", { name: 'ลบหมวด "หนังดี"?' });
   await page.keyboard.press("Escape");
@@ -181,6 +190,7 @@ test("a backup moves the board to another browser; a wrong file or damaged data 
   await second.reload();
   await ready(second);
   await expect(tab(second, "อาหารไทย")).toBeVisible();
+  await expect(tab(second, "เพลง ♪")).toHaveCount(0);
   await other.close();
 });
 
