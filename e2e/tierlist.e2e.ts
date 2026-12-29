@@ -200,7 +200,10 @@ test("a change in one tab shows in another tab without losing either", async ({
   await expect(row(page, "S")).toContainText("ส้มตำ");
 });
 
-test("full storage is said, not hidden", async ({ page }) => {
+test("full storage is said, not hidden, until a board that is saved is shown", async ({
+  page,
+  context,
+}) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => {
       throw new DOMException("full", "QuotaExceededError");
@@ -209,7 +212,15 @@ test("full storage is said, not hidden", async ({ page }) => {
   await open(page);
   await tapMove(page, "ส้มตำ", "S");
   await expect(row(page, "S")).toContainText("ส้มตำ");
-  await expect(page.getByRole("alert").filter({ hasText: "บันทึกลงเบราว์เซอร์ไม่ได้" })).toBeVisible();
+  const warning = page.getByRole("alert").filter({ hasText: "บันทึกลงเบราว์เซอร์ไม่ได้" });
+  await expect(warning).toBeVisible();
+
+  // Another tab can save: this one shows that board, which is stored, so the warning goes.
+  const other = await context.newPage();
+  await open(other);
+  await tapMove(other, "ส้มตำ", "A");
+  await expect(row(page, "A")).toContainText("ส้มตำ");
+  await expect(warning).toHaveCount(0);
 });
 
 test("security headers on a static host, and a real 404 page", async ({ request }) => {

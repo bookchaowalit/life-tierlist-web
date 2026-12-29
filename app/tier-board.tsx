@@ -81,7 +81,8 @@ function boardReducer(b: Board, a: BoardAction): Board {
   if (a.type === 'sync') {
     // Another tab saved: take its board but keep this tab's open category when it still exists.
     const keep = b.state.activeId === null || a.saved.categories.some((c) => c.id === b.state.activeId);
-    return { ...b, state: keep ? { ...a.saved, activeId: b.state.activeId } : a.saved };
+    // What is shown now is what is stored, so an earlier failed save no longer matters.
+    return { ...b, state: keep ? { ...a.saved, activeId: b.state.activeId } : a.saved, saveFailed: false };
   }
   const state = reducer(b.state, a, newId);
   if (state === b.state) return b;
