@@ -35,7 +35,7 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 ### AC-04 Overview
 
 - **Given / when:** The visitor opens "ภาพรวม".
-- **Then:** Each category shows how many items are placed and the count per row, and can be opened from there.
+- **Then:** Each category shows how many items are placed and a bar of the split between rows (the exact counts are in its label for screen readers), and can be opened from there.
 - **Checked by:**
   - `e2e/tierlist.e2e.ts`: "the overview shows every category and opens one"
   - `tests/tier-board.test.tsx`: "shows the overview with counts and opens a category from it"
@@ -43,7 +43,7 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 ### AC-05 Backup and import
 
 - **Given / when:** The visitor downloads the JSON file, or imports one.
-- **Then:** The download holds the board. Importing asks before it replaces the current board. A file that is not a backup gives a message and changes nothing.
+- **Then:** The download holds the board. Importing asks before it replaces the current board. A file that is not JSON, or has no categories and tiers of the right shape, gives a message and changes nothing.
 - **Checked by:**
   - `e2e/tierlist.e2e.ts`: "a backup moves the board to another browser; a wrong file or damaged data breaks nothing"
   - `tests/tier-board.test.tsx`: "exports and imports JSON backups"
